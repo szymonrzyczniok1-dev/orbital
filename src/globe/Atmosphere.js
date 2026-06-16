@@ -28,8 +28,10 @@ const fragmentShader = /* glsl */ `
   void main() {
     // View-space normal vs. camera axis -> peaks at the limb, regardless of orbit.
     float rim = pow(max(0.0, 0.62 - dot(vNormalView, vec3(0.0, 0.0, 1.0))), 3.2);
-    float day = smoothstep(-0.45, 0.30, dot(normalize(vWorldNormal), sunDirection));
-    float a = rim * intensity * mix(0.18, 1.0, day);
+    // Glow only on the sunlit limb, fading to near-nothing by the terminator so
+    // it never piles up where the terminator meets the limb (the "horns").
+    float day = smoothstep(0.0, 0.45, dot(normalize(vWorldNormal), sunDirection));
+    float a = rim * intensity * mix(0.04, 1.0, day);
     gl_FragColor = vec4(glowColor * a, a);
   }
 `;

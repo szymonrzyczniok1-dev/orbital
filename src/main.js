@@ -21,7 +21,9 @@ import { vector3ToLatLon, latLonToVector3 } from './utils/geo.js';
 import { now } from './core/time.js';
 
 const RADIUS = 1;
-const MIN_DIST = 1.2;
+// Closest the camera may dolly in. Capped so the 2K Earth texture is never
+// magnified past the point where it stays crisp (no blur/pixelation on zoom).
+const MIN_DIST = 2.0;
 const MAX_DIST = 6;
 
 async function init() {
@@ -74,7 +76,10 @@ async function init() {
       texLoader.load(
         url,
         (t) => {
-          t.anisotropy = maxAniso;
+          t.anisotropy = maxAniso; // sharp at grazing angles
+          t.generateMipmaps = true;
+          t.minFilter = THREE.LinearMipmapLinearFilter; // trilinear
+          t.magFilter = THREE.LinearFilter;
           t.colorSpace = THREE.SRGBColorSpace;
           resolve(t);
         },

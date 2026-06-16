@@ -108,8 +108,10 @@ const fragmentShader = /* glsl */ `
     color += vec3(0.7, 0.8, 1.0) * spec * 0.4;
 
     // --- Day-side atmospheric rim (Rayleigh-ish scatter) ----------------
+    // Confined to the clearly-lit side so it doesn't add a limb glow across the
+    // terminator (which read as bright "horns" near the poles).
     float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-    float rim = fresnel * smoothstep(-0.25, 0.4, lambert);
+    float rim = fresnel * smoothstep(0.08, 0.45, lambert);
     color += vec3(0.30, 0.52, 0.95) * rim * 0.5;
 
     gl_FragColor = vec4(color, 1.0);
