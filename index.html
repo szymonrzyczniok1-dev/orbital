@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#000000" />
+    <title>Orbital</title>
+    <meta
+      name="description"
+      content="Orbital — interaktywny globus 3D z rzeczywistym terminatorem, strefami zmierzchu i strefami czasowymi."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <div id="scene"></div>
+
+      <!-- Minimal heads-up UI -->
+      <header class="hud hud--top">
+        <div class="brand">
+          <span class="brand__mark"></span>
+          <span class="brand__name">ORBITAL</span>
+        </div>
+
+        <div class="controls">
+          <button id="btn-search" class="icon-btn" aria-label="Szukaj" title="Szukaj  ( / )">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4">
+              <circle cx="11" cy="11" r="7" /><line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
+          </button>
+          <button id="btn-pins" class="icon-btn" aria-label="Przypięte lokalizacje" title="Przypięte">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4">
+              <circle cx="12" cy="9" r="2.5" /><path d="M12 21c4-5 7-8.2 7-12a7 7 0 1 0-14 0c0 3.8 3 7 7 12z" />
+            </svg>
+          </button>
+          <button id="btn-settings" class="icon-btn" aria-label="Ustawienia" title="Ustawienia">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4">
+              <line x1="4" y1="8" x2="20" y2="8" /><circle cx="9" cy="8" r="2.4" fill="var(--bg)" />
+              <line x1="4" y1="16" x2="20" y2="16" /><circle cx="15" cy="16" r="2.4" fill="var(--bg)" />
+            </svg>
+          </button>
+          <div class="clock">
+            <span id="utc-clock" class="clock__time">--:--:--</span>
+            <span id="utc-label" class="clock__label">UTC</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Search (hidden until invoked by the magnifier or "/") -->
+      <div id="search" class="search" aria-hidden="true">
+        <input
+          id="search-input"
+          class="search__input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Szukaj miasta lub kraju"
+        />
+        <ul id="search-results" class="search__results"></ul>
+      </div>
+
+      <!-- Settings menu (hidden) -->
+      <div id="settings" class="menu" aria-hidden="true">
+        <label class="toggle">
+          <span class="toggle__label">Auto-obrót</span>
+          <input type="checkbox" id="toggle-rotate" checked />
+          <span class="toggle__track"><span class="toggle__thumb"></span></span>
+        </label>
+      </div>
+
+      <!-- Pinned locations / meeting planner (slides from the left) -->
+      <aside id="pins" class="pins" aria-hidden="true">
+        <header class="pins__head">
+          <span class="pins__title">Przypięte</span>
+          <button id="pins-plan" class="pins__plan" aria-pressed="false">Spotkanie</button>
+        </header>
+        <ul id="pins-list" class="pins__list"></ul>
+        <div id="planner" class="planner" hidden>
+          <p class="planner__hint">Wspólne rozsądne godziny (8–20 lokalnie)</p>
+          <div id="planner-rows" class="planner__rows"></div>
+          <p id="planner-result" class="planner__result">—</p>
+        </div>
+        <p id="pins-empty" class="pins__empty">
+          Kliknij punkt na globie i przypnij go, aby porównać czasy.
+        </p>
+      </aside>
+
+      <!-- Country / location info panel (slides from the right) -->
+      <aside id="panel" class="panel" aria-hidden="true">
+        <button id="panel-close" class="panel__close" aria-label="Zamknij">&times;</button>
+        <div class="panel__inner">
+          <p class="panel__eyebrow" id="panel-region">—</p>
+          <h2 class="panel__country" id="panel-country">—</h2>
+          <div class="panel__time">
+            <span id="panel-clock" class="panel__clock">--:--:--</span>
+          </div>
+          <dl class="panel__meta">
+            <div class="meta-row"><dt>Data lokalna</dt><dd id="panel-date">—</dd></div>
+            <div class="meta-row"><dt>Strefa czasowa</dt><dd id="panel-tz">—</dd></div>
+            <div class="meta-row"><dt>Współrzędne</dt><dd id="panel-coords">—</dd></div>
+          </dl>
+          <dl class="panel__meta panel__sun">
+            <div class="meta-row"><dt>Wschód</dt><dd id="sun-rise">—</dd></div>
+            <div class="meta-row"><dt>Zachód</dt><dd id="sun-set">—</dd></div>
+            <div class="meta-row"><dt>Złota godzina</dt><dd id="sun-golden">—</dd></div>
+            <div class="meta-row"><dt id="sun-remain-label">Do zachodu</dt><dd id="sun-remain">—</dd></div>
+          </dl>
+          <button id="panel-pin" class="panel__pin">Przypnij lokalizację</button>
+        </div>
+      </aside>
+
+      <!-- Time scrubber (barely visible until hovered/active) -->
+      <div id="tscrub" class="tscrub">
+        <div class="tscrub__meta">
+          <span id="tscrub-readout" class="tscrub__readout"></span>
+          <button id="tscrub-now" class="tscrub__now" hidden>teraz</button>
+        </div>
+        <input id="tscrub-range" class="tscrub__range" type="range" min="-720" max="720" step="1" value="0" aria-label="Przewiń czas" />
+      </div>
+
+      <!-- Loading overlay -->
+      <div id="loader" class="loader">
+        <div class="loader__ring"></div>
+        <p class="loader__text">Ładowanie Ziemi…</p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
